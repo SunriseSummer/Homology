@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.venv/
+clips/
+stems/
+pages/
+*.wav
+*.mp4
+concat.txt
+probe.json
+.DS_Store
