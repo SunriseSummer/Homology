@@ -1,7 +1,7 @@
-name: Assemble the homological algebra film
+name: Publish the Mandarin redub
 on:
   push:
-    branches: [film-assets]
+    branches: [film-v1.1]
     paths: ['video/SHA256SUMS']
 permissions:
   contents: write
@@ -22,7 +22,8 @@ jobs:
           sha256sum -c SHA256SUMS
           cat part-[0-9][0-9][0-9] > ../Homological-Algebra.mp4
           cd ..
-          echo 'a74dab5373d4732cec2bb6428f2f72ef7465ca02d75f583bb99f4506d20d96dc  Homological-Algebra.mp4' > SHA256SUMS
+          echo '59041967217719952b3bea95ddf7c01e6f7530231699b6b309f4b46400ed1d27  Homological-Algebra.mp4' > SHA256SUMS
+          echo 'ce5fa1f729058d1fe44c6662267738def0cfbeae02b3fafbfe400f7559758059  Mandarin-Preview.mp3' >> SHA256SUMS
           sha256sum -c SHA256SUMS
       - name: Publish the verified master alongside the source snapshot
         shell: bash
@@ -33,7 +34,7 @@ jobs:
           set -euo pipefail
           target=$(cat SOURCE_COMMIT)
           [[ $target =~ ^[a-f0-9]{40}$ ]]
-          gh release create v1.0.0 --target "$target" --title "同调代数 · 一圈之后，还留下什么？" \
-            --notes "29 分 01 秒，1080p，中文配音与画面内字幕。下载 MP4 即可观看，另附校验文件。完整制作工程见本版源码压缩包。" \
-            Homological-Algebra.mp4 SHA256SUMS
-          gh release view v1.0.0 --json assets --jq '.assets[] | select(.name=="Homological-Algebra.mp4") | .size' | grep -Fx 267931371
+          gh release create v1.1.0 --target "$target" --title "同调代数 · 一圈之后，还留下什么？｜普通话重配版" \
+            --notes "29 分 37 秒，1080p，微软云扬普通话合成旁白。66 个场景全部重配，字幕、动画、配乐和 12 章时间码已重新同步。可先听 70 秒 MP3 选段，再下载完整 MP4。完整制作工程见本版源码压缩包。" \
+            Homological-Algebra.mp4 Mandarin-Preview.mp3 SHA256SUMS
+          gh release view v1.1.0 --json assets --jq '.assets[] | select(.name=="Homological-Algebra.mp4") | .size' | grep -Fx 230690626

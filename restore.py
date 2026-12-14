@@ -5,7 +5,7 @@ from tempfile import NamedTemporaryFile
 import os
 
 ROOT = Path(__file__).resolve().parent
-DIGEST = 'a74dab5373d4732cec2bb6428f2f72ef7465ca02d75f583bb99f4506d20d96dc'
+DIGEST = '59041967217719952b3bea95ddf7c01e6f7530231699b6b309f4b46400ed1d27'
 OUTPUT = ROOT / 'Homological-Algebra.mp4'
 
 def main():
@@ -13,7 +13,7 @@ def main():
         raise SystemExit(f'已存在文件，请先移走以免覆盖。{OUTPUT.name}')
     video = ROOT / 'video'
     parts = (video / 'SHA256SUMS').read_text('ascii').splitlines()
-    if len(parts) != 86:
+    if len(parts) != 25:
         raise SystemExit('分片清单不完整。')
     h = sha256()
     tmp = NamedTemporaryFile(dir=ROOT, suffix='.part', delete=False)
@@ -28,7 +28,7 @@ def main():
                     raise ValueError(f'分片校验失败  {name}')
                 tmp.write(data)
                 h.update(data)
-            if h.hexdigest() != DIGEST or tmp.tell() != 267931371:
+            if h.hexdigest() != DIGEST or tmp.tell() != 230690626:
                 raise ValueError('完整视频校验失败')
         os.replace(tmp.name, OUTPUT)
         print('校验通过', OUTPUT)
