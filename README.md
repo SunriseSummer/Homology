@@ -4,9 +4,11 @@
 
 从机器人绕一圈却多出一米的高差开始。建议第一次看时，只追踪每个例子里「允许怎样改变」和「改变以后，什么保持不动」。第二次看时，再把这些动作换成像、核、商和连接同态。
 
-[分章讲稿](Transcript.md)　·　[补充证明与练习](Companion.md)　·　[计算验算](verify.py)
+[**下载完整视频（MP4，约 256 MiB）**](https://github.com/SunriseSummer/Homology/releases/download/v1.0.0/Homological-Algebra.mp4)　·　[分章讲稿](Transcript.md)　·　[补充证明与练习](Companion.md)　·　[计算验算](verify.py)
 
-![同调代数，影片封面](Still.jpg)
+[![同调代数，影片封面](Still.jpg)](https://github.com/SunriseSummer/Homology/releases/tag/v1.0.0)
+
+原版 MP4 保留 12 个可跳转章节。备用的逐字节备份存放在 [film-assets 分支](https://github.com/SunriseSummer/Homology/tree/film-assets)，其中附有跨平台合并脚本。只需制作工程时，可以使用 `git clone --single-branch https://github.com/SunriseSummer/Homology.git`。
 
 ## 放映索引
 
