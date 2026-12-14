@@ -1,0 +1,39 @@
+name: Assemble the homological algebra film
+on:
+  push:
+    branches: [film-assets]
+    paths: ['video/SHA256SUMS']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'SunriseSummer/Homology'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify each part and the final master
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd video
+          sha256sum -c SHA256SUMS
+          cat part-[0-9][0-9][0-9] > ../Homological-Algebra.mp4
+          cd ..
+          echo 'a74dab5373d4732cec2bb6428f2f72ef7465ca02d75f583bb99f4506d20d96dc  Homological-Algebra.mp4' > SHA256SUMS
+          sha256sum -c SHA256SUMS
+      - name: Publish the verified master alongside the source snapshot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          target=$(cat SOURCE_COMMIT)
+          [[ $target =~ ^[a-f0-9]{40}$ ]]
+          gh release create v1.0.0 --target "$target" --title "同调代数 · 一圈之后，还留下什么？" \
+            --notes "29 分 01 秒，1080p，中文配音与画面内字幕。下载 MP4 即可观看，另附校验文件。完整制作工程见本版源码压缩包。" \
+            Homological-Algebra.mp4 SHA256SUMS
+          gh release view v1.0.0 --json assets --jq '.assets[] | select(.name=="Homological-Algebra.mp4") | .size' | grep -Fx 267931371
