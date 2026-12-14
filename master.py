@@ -24,7 +24,7 @@ def subtitles():
   md+=[''.join(words(c) for c in cc),'']
  Path('Subtitles.zh.srt').write_text('\n'.join(srt),encoding='utf-8-sig')
  Path('Transcript.md').write_text('\n'.join(md))
- meta=[';FFMETADATA1','title=同调代数 · 一圈之后，还留下什么？','artist=同调代数 · 数学与工程','comment=中文合成旁白 · 原创程序化音乐与动画']
+ meta=[';FFMETADATA1','title=同调代数 · 一圈之后，还留下什么？','artist=同调代数 · 数学与工程','comment=普通话合成旁白 · 云扬 · 原创程序化音乐与动画']
  for i,(f,cn) in enumerate(chapters):
   end=chapters[i+1][0] if i+1<len(chapters) else frames
   meta+=['[CHAPTER]',f'TIMEBASE=1/{FPS}',f'START={f}',f'END={end}',f'title={i:02d}  {cn}']
@@ -34,12 +34,12 @@ def subtitles():
  print('total',frames,frames/FPS,idx)
  return frames
 def process(w):
- w=sosfilt(butter(2,74,btype='highpass',fs=SR,output='sos'),w).astype(np.float32)
+ w=sosfilt(butter(2,62,btype='highpass',fs=SR,output='sos'),w).astype(np.float32)
  # Broad, gentle leveling. Silence does not command large gain.
  e=np.sqrt(np.maximum(0,uniform_filter1d(w*w,size=round(.31*SR),mode='nearest')))
- factor=np.clip((.102/np.maximum(.022,e))**.57,.65,2.15)
+ factor=np.clip((.118/np.maximum(.026,e))**.33,.78,1.50)
  w=w*uniform_filter1d(factor,round(.15*SR))
- w=w*(.111/max(.01,np.sqrt((w*w).mean())))
+ w=w*(.112/max(.01,np.sqrt((w*w).mean())))
  w[:260]*=np.linspace(0,1,260);w[-640:]*=np.linspace(1,0,640)
  return w
 def mix():
@@ -58,14 +58,13 @@ def mix():
      sig,sr=sf.read(name(script[k][3],j),dtype='float32');assert sr==SR
      b=round(l*SR)
      v[b:b+len(sig)]=process(sig)
-    # Short early reflections, -31 dB or below. Equal intelligibility on a mono downmix.
+    # Dry, centered speech. Duck the score gently, without widening the narrator.
     lev=uniform_filter1d((abs(v)>.015).astype('f'),int(SR*.57))
-    m*=((2.35 if ch not in [0,11] else 1.95)*(1-.39*np.minimum(lev/.58,1)))[:,None]
+    m*=((2.0 if ch not in [0,11] else 1.88)*(1-.39*np.minimum(lev/.58,1)))[:,None]
     m+=v[:,None]
-    for delt,g,channel in [(37,.025,0),(59,.022,1),(74,.011,0),(112,.009,1)]:
-     d=round(delt*SR/1000);m[d:,channel]+=g*v[:-d]
-    m=.85*np.tanh(m/.85)
-    assert np.isfinite(m).all() and abs(m).max()<.85
+    # Soft knee only above -6 dBFS, no saturation of ordinary speech.
+    m=np.sign(m)*np.where(abs(m)>.5,.5+.35*np.tanh((abs(m)-.5)/.35),abs(m))
+    assert np.isfinite(m).all() and abs(m).max()<=.851
     out.write(m)
     frames+=n
    print(ch,frames,flush=True)

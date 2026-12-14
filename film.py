@@ -276,7 +276,7 @@ def timings(k):
  intervals=[]
  for j in range(len(c)):
   d=sf.info(name(a[3],j)).duration
-  intervals.append((v,v+d));v+=d+[.44,.46,.5,.44][j]
+  intervals.append((v,v+d));v+=d+[.26,.27,.31,.36][j]
  v+=.71 if k!=len(script)-1 else 4.9
  return math.ceil(v*FPS),intervals
 def draw(k,n,total,intvs):
@@ -314,7 +314,7 @@ def draw(k,n,total,intvs):
   for jj in range(len(cc)):
    x=960+46*(jj-(len(cc)-1)/2);line((x-14,911),(x+14,911),JADE if j==jj else M,4,.9 if j==jj else .28)
  a,b=intvs[j]
- opacity=smooth((t-a+.17)/.23)*smooth((b+.23-t)/.25)
+ opacity=smooth((t-a+.12)/.17)*smooth((b+.16-t)/.19)
  txt(960,982,words(cc[j]),43,FG,0,opacity,mw=1740)
  fade=min(smooth((t+.04)/(.95 if k==0 else .46)),smooth((duration-t)/(2.8 if id=='end' else .46)))
  if fade<1:C.drawColor(rgba(0x050E16,1-fade))

@@ -22,3 +22,28 @@ def collect(k):
 with concurrent.futures.ThreadPoolExecutor(3) as e:
  vals=list(e.map(collect,range(len(script))))
 print('66 sampled frames',min(vals),max(vals))
+# Confirm every visual segment, embedded chapter boundary and sidecar subtitle.
+import re
+def seconds(t):
+ h,m,s,ms=map(int,re.split('[:,]',t))
+ return ((h*60+m)*60+s)+ms/1000
+subs=Path('Subtitles.zh.srt').read_text(encoding='utf-8-sig').strip().split('\n\n')
+prev=0
+index=frame=0
+for k,s in enumerate(script):
+ n,intervals=timings(k)
+ if k==0 or script[k-1][0]!=s[0]:
+  chapter=p['chapters'][s[0]]
+  assert abs(float(chapter['start_time'])-frame/FPS)<.002
+  assert chapter['tags']['title'].endswith(s[1])
+ nf=sp.check_output(['ffprobe','-v','error','-select_streams','v:0','-show_entries','stream=nb_frames','-of','csv=p=0',f'clips/{k:02d}.mp4'])
+ assert int(nf)==n,(k,n,nf)
+ for caption,(l,r) in zip(s[-1],intervals):
+  seq,ts,line=subs[index].splitlines()
+  a,b=map(seconds,ts.split(' --> '))
+  assert int(seq)==index+1 and line==words(caption) and prev<a<b<length/FPS
+  assert abs(a-(frame/FPS+l-.07))<.001 and abs(b-(frame/FPS+r+.10))<.001
+  prev=b;index+=1
+ frame+=n
+assert index==len(subs)==258 and frame==length
+print(index,'cues, 66 segment lengths and 12 chapter starts verified.')

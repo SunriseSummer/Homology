@@ -9,3 +9,8 @@ pages/
 concat.txt
 probe.json
 .DS_Store
+voice/
+audio/
+redo/
+pr*.jpg
+Mandarin-Preview.mp3
